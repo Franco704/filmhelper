@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#14161a"/>
+  <!-- claqueta -->
+  <g transform="translate(96 120)">
+    <path d="M0 96h320v200a24 24 0 0 1-24 24H24A24 24 0 0 1 0 296z" fill="#f2b84b"/>
+    <path d="M4 52 300 0l12 64L16 116z" fill="#e8e6e3"/>
+    <path d="M60 42l52 54-40 7-52-54zM164 24l52 54-40 7-52-54zM268 6l40 41-6-37z" fill="#14161a"/>
+  </g>
+</svg>
