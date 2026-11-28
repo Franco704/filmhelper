@@ -76,9 +76,15 @@ Todos los módulos pedidos están hechos. Lo que sigue son los huecos de abajo y
 - El WebKit de Linux no tiene MediaRecorder: ahí la exportación de video muestra el aviso. Safari real (iOS 14.3+, macOS) sí graba, en `.mp4`: falta confirmarlo en un iPhone.
 - Requisito mínimo real: iOS/Safari 15.4 (por `Array.at` y `findLast`).
 
+### En producción (2026-11-28)
+- **App:** https://franco704.github.io/filmhelper/ (repo público `Franco704/filmhelper`; cada push a `main` publica solo).
+- **Supabase:** proyecto `FIlmHelper` (ref `tzfpflupdjihnmclfywo`, región ca-central-1). `schema.sql` aplicado; las 5 tablas con RLS.
+- **Auth:** registro con correo y contraseña **sin confirmar por mail** (el mailer gratis de Supabase manda muy pocos por hora). Site URL = la app; también acepta localhost:5173 y :4173. Si alguna vez se quiere confirmar el correo, hace falta un SMTP propio.
+- **Secrets de GitHub:** `SUPABASE_URL` y `SUPABASE_ANON_KEY` (deploy y keepalive). `.env` local con lo mismo (no se sube).
+- **Prueba en equipo** (`e2e/team.mjs`, corre con la imagen de Playwright como `e2e/run.sh`): Ana en Chrome y Bruno en Safari contra la base real. Cuentas, invitación, sync de guion, casting y plan, bloqueo de escena y trabajo sin conexión. Pasó en local y en la app publicada. Crea usuarios `piloto-*@filmhelper.test`; borrarlos después con `delete from auth.users where email like 'piloto-%@filmhelper.test'` (los proyectos se borran en cascada).
+
 ### Sin probar todavía
-- Supabase real: no hay `.env`. Si la base ya existía, volver a correr `supabase/schema.sql` para sumar la columna `elements` y las tablas `boards` e `items`. Para configurarlo, copiar `.env.example` a `.env` y correr `supabase/schema.sql` en el SQL Editor de Supabase.
-- Un teléfono real.
+- Un teléfono real (en especial: grabar el video del animatic en iPhone y dibujar con el dedo).
 
 ## Mapa del código
 | Archivo | Qué hace |
