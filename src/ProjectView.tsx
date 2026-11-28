@@ -66,16 +66,29 @@ function SceneList({ projectId, name, scenes, canEdit, userId }:
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
+    const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf'
     try {
-      const text = await file.text()
-      const blocks = /\.fdx$/i.test(file.name) ? parseFdx(text) : parseFountain(text)
+      let blocks
+      if (isPdf) {
+        setMsg('Leyendo el PDF…')
+        // pdf.js se descarga recién acá: no pesa para quien no importa PDFs.
+        const { readPdf, pagesToBlocks } = await import('./pdfScript')
+        blocks = pagesToBlocks(await readPdf(await file.arrayBuffer()))
+        if (!blocks.length) return setMsg('Este PDF no tiene texto: parece escaneado (una foto del papel). Pedí el PDF exportado desde el programa de guion, o el archivo .fdx o .fountain.')
+      } else {
+        const text = await file.text()
+        blocks = /\.fdx$/i.test(file.name) ? parseFdx(text) : parseFountain(text)
+      }
       if (!blocks.length) return setMsg('No se encontró texto de guion en el archivo.')
       if (scenes.length && !confirm(`Esto reemplaza las ${scenes.length} escenas actuales. ¿Seguir?`)) return
       const split = splitScenes(blocks)
       await replaceScript(projectId, split)
-      setMsg(`Importadas ${split.length} escenas.`)
+      setMsg(isPdf
+        ? `Importadas ${split.length} escenas desde el PDF. Revisá algunas: el tipo de cada bloque se deduce por su sangría.`
+        : `Importadas ${split.length} escenas.`)
     } catch (err) {
-      setMsg(`No se pudo importar: ${(err as Error).message}`)
+      const e = err as Error
+      setMsg(e.name === 'PasswordException' ? 'El PDF tiene contraseña. Pedí una copia sin contraseña.' : `No se pudo importar: ${e.message}`)
     }
   }
 
@@ -88,7 +101,7 @@ function SceneList({ projectId, name, scenes, canEdit, userId }:
 
   return (
     <>
-      {scenes.length === 0 && <p className="muted">Sin escenas todavía. Creá la primera o importá un guion (.fountain o .fdx de Final Draft).</p>}
+      {scenes.length === 0 && <p className="muted">Sin escenas todavía. Creá la primera o importá un guion: PDF, .fdx de Final Draft o .fountain.</p>}
       <ol className="list scenes">
         {scenes.map((s, i) => {
           const h = parseHeading(s.blocks.find(b => b.type === 'heading')?.text ?? '')
@@ -107,7 +120,7 @@ function SceneList({ projectId, name, scenes, canEdit, userId }:
       </ol>
       <div className="actions">
         {canEdit && <button className="primary" onClick={newScene}>Nueva escena</button>}
-        {canEdit && <label className="button">Importar guion<input type="file" accept=".fountain,.txt,.fdx" hidden onChange={importFile} /></label>}
+        {canEdit && <label className="button">Importar guion<input type="file" accept=".fountain,.txt,.fdx,.pdf,application/pdf" hidden onChange={importFile} /></label>}
         {scenes.length > 0 && <button onClick={exportFountain}>Exportar .fountain</button>}
         {scenes.length > 0 && <a className="button" href={`#/p/${projectId}/imprimir`}>Imprimir / PDF</a>}
         {scenes.length > 0 && <a className="button" href={`#/p/${projectId}/dos-columnas`}>Dos columnas</a>}

@@ -23,6 +23,7 @@ App web (PWA, mobile-first, funciona sin conexión) para la preproducción y el 
   - Guarda en cada tecla.
   - Si quedan varios encabezados en una escena, al salir se separa en escenas nuevas.
 - **Importar** `.fountain` o `.fdx` (Final Draft) y **exportar** `.fountain` (`src/screenplay.ts`, con tests).
+- **Importar PDF** (`src/pdfScript.ts`, con tests; prueba real en `e2e/pdf.mjs`): lee el PDF con pdf.js (build *legacy* para Safari, se descarga solo al importar). El tipo de cada renglón sale de su sangría respecto del margen de la acción (diálogo +30 pt, personaje +120, transición +250 o alineada a la derecha). Saca portada, números de página y de escena, `(MORE)`, `CONTINUED:` y une el diálogo partido con `(CONT'D)`. Si el PDF no tiene sangrías (Word), arma texto plano y usa las reglas de Fountain. Un PDF escaneado (sin texto) avisa; no hay OCR. No entiende diálogo doble (dos columnas).
 - **Imprimir / PDF** (`src/PrintScript.tsx`): formato estándar con Courier 12, portada y números de escena. El PDF se genera con «Guardar como PDF» del navegador.
 - **Desglose (rayado)** (`src/breakdown.ts`, `src/Breakdown.tsx`, con tests):
   - Pestaña Desglose: escenas con una tira de colores por elemento y, por categoría, cada elemento con las escenas donde aparece.
@@ -128,4 +129,5 @@ npm run dev       # servidor local (accesible desde el celular en la misma red)
 npm test
 npm run build     # tsc + vite build
 e2e/run.sh        # prueba piloto en Safari y Chrome (ver arriba)
+# importar PDF: node e2e/pdf.mjs <url> <carpeta>, con la misma imagen de podman que run.sh
 ```
